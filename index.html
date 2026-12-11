@@ -11,7 +11,7 @@
 <script>
 (function() {
     var s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net' + '/npm/@emailjs/browser@4/dist/email.min.js';
+    s.src = 'https://jsdelivr.net' + '/npm/@emailjs/browser@4/dist/email.min.js';
     s.onload = function() {
         emailjs.init("3V1ILV7HsEOM3BanE");
     };
@@ -27,10 +27,13 @@ input,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;fon
 .btn-cam{display:block;padding:14px;background:#e8f0fe;color:#1a73e8;border:2px dashed #1a73e8;border-radius:10px;text-align:center;font-weight:bold;cursor:pointer;margin-top:10px}
 .btn-cam.sec{background:#f1f3f4;color:#555;border-color:#999}
 input[type=file]{display:none}
-img{width:100%;max-height:200px;object-fit:contain;margin-top:8px;display:none;border-radius:8px}
-button{width:100%;padding:16px;background:#1a73e8;color:#fff;border:none;border-radius:10px;font-size:18px;font-weight:bold;margin-top:18px;cursor:pointer}
-button:disabled{background:#999}
-#msg{text-align:center;margin-top:12px;font-weight:bold}
+.prev-wrap{position:relative;margin-top:8px;display:none;text-align:center}
+img{width:100%;max-height:260px;object-fit:contain;border-radius:8px;border:1px solid #ddd}
+.crop-tools{display:flex;gap:8px;justify-content:center;margin-top:6px}
+.small-btn{padding:6px 12px;font-size:13px;background:#eef3fc;color:#1a73e8;border:1px solid #1a73e8;border-radius:6px;cursor:pointer;font-weight:bold}
+button.main-btn{width:100%;padding:16px;background:#1a73e8;color:#fff;border:none;border-radius:10px;font-size:18px;font-weight:bold;margin-top:18px;cursor:pointer}
+button.main-btn:disabled{background:#999}
+#msg{text-align:center;margin-top:12px;font-weight:bold;font-size:14px}
 </style>
 </head>
 <body>
@@ -39,10 +42,24 @@ button:disabled{background:#999}
 <form id="f">
 <label class="btn-cam" for="c1">📷 1. Nufotografuoti sąskaitą / čekį</label>
 <input type="file" id="c1" accept="image/*" capture="environment">
-<img id="p1">
+<div class="prev-wrap" id="w1">
+  <img id="p1">
+  <div class="crop-tools">
+    <button type="button" class="small-btn" onclick="autoTrim(1)">✂️ Apkirpti kraštus</button>
+    <button type="button" class="small-btn" onclick="toggleScan(1)">✨ Skenerio ryškumas</button>
+  </div>
+</div>
+
 <label class="btn-cam sec" for="c2">➕ 2. Pridėti antrą dokumentą (jei reikia)</label>
 <input type="file" id="c2" accept="image/*" capture="environment">
-<img id="p2">
+<div class="prev-wrap" id="w2">
+  <img id="p2">
+  <div class="crop-tools">
+    <button type="button" class="small-btn" onclick="autoTrim(2)">✂️ Apkirpti kraštus</button>
+    <button type="button" class="small-btn" onclick="toggleScan(2)">✨ Skenerio ryškumas</button>
+  </div>
+</div>
+
 <label>Kas mokėjo?</label>
 <select id="kas" required>
 <option value="" disabled selected>Pasirinkite...</option>
@@ -52,56 +69,119 @@ button:disabled{background:#999}
 <option value="R. CRB">R. CRB</option>
 <option value="V. CRB">V. CRB</option>
 </select>
+
 <label>Mokėjimo būdas</label>
 <select id="budas" required>
 <option value="Įmonės kortele">Įmonės kortele</option>
 <option value="Asmenine kortele">Asmenine kortele</option>
 <option value="Grynais">Grynais</option>
 </select>
+
 <label>Kam pirkta ir kur priskirti?</label>
 <input type="text" id="obj" placeholder="Pvz.: Kuras – Ukmergės objektas" required>
-<button type="submit" id="btn">Patvirtinti ir išsiųsti</button>
+
+<button type="submit" class="main-btn" id="btn">Patvirtinti ir išsiųsti</button>
 <div id="msg"></div>
 </form>
 </div>
+
 <script>
-let img1="",img2="";
-function up(id,pid,n){
-document.getElementById(id).onchange=e=>{
-const f=e.target.files[0];if(!f)return;
-const r=new FileReader();
-r.onload=ev=>{
-const i=new Image();
-i.onload=()=>{
-const c=document.createElement("canvas"),w=800;
-c.width=w;c.height=i.height*(w/i.width);
-c.getContext("2d").drawImage(i,0,0,c.width,c.height);
-const d=c.toDataURL("image/jpeg",0.6);
-if(n===1)img1=d;else img2=d;
-const p=document.getElementById(pid);p.src=d;p.style.display="block";
-};i.src=ev.target.result;};r.readAsDataURL(f);};}
-up("c1","p1",1);up("c2","p2",2);
-document.getElementById("f").onsubmit=e=>{
-e.preventDefault();
-if(!img1){alert("Nufotografuokite bent vieną dokumentą!");return;}
-if(typeof emailjs==='undefined'){alert("Palaukite sekundę ir bandykite dar kartą.");return;}
-const b=document.getElementById("btn"),m=document.getElementById("msg");
-b.disabled=true;b.innerText="Siunčiama...";m.innerText="";
-emailjs.send("service_jwee8dh","template_352y9p4",{
-kas_mokejo:document.getElementById("kas").value,
-mokejimo_budas:document.getElementById("budas").value,
-paskirtis_ir_objektas:document.getElementById("obj").value,
-nuotrauka1:img1,nuotrauka2:img2
-}).then(()=>{
-m.style.color="green";m.innerText="✅ Sėkmingai išsiųsta!";
-document.getElementById("f").reset();
-document.getElementById("p1").style.display="none";
-document.getElementById("p2").style.display="none";
-img1="";img2="";b.disabled=false;b.innerText="Patvirtinti ir išsiųsti";
-},err=>{
-m.style.color="red";m.innerText="❌ Klaida siunčiant.";
-b.disabled=false;b.innerText="Patvirtinti ir išsiųsti";console.log(err);
-});};
+let img1="", img2="", scan1=true, scan2=true;
+
+function processImg(src, useScan, cropPercent, cb) {
+  const i = new Image();
+  i.onload = () => {
+    const sx = i.width * cropPercent;
+    const sy = i.height * (cropPercent * 0.6);
+    const sw = i.width - sx * 2;
+    const sh = i.height - sy * 2;
+
+    const c = document.createElement("canvas");
+    const maxW = 620;
+    c.width = maxW;
+    c.height = sh * (maxW / sw);
+    const ctx = c.getContext("2d");
+
+    if (useScan) {
+      ctx.filter = "grayscale(100%) contrast(155%) brightness(112%)";
+    }
+    ctx.drawImage(i, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    cb(c.toDataURL("image/jpeg", 0.52));
+  };
+  i.src = src;
+}
+
+let raw1="", raw2="", crop1=0.06, crop2=0.06;
+
+function up(id, pid, wid, n) {
+  document.getElementById(id).onchange = e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      if (n === 1) { raw1 = ev.target.result; crop1 = 0.06; scan1 = true; }
+      else { raw2 = ev.target.result; crop2 = 0.06; scan2 = true; }
+      renderDoc(n);
+    };
+    r.readAsDataURL(f);
+  };
+}
+
+function renderDoc(n) {
+  const raw = n === 1 ? raw1 : raw2;
+  const sc = n === 1 ? scan1 : scan2;
+  const cr = n === 1 ? crop1 : crop2;
+  processImg(raw, sc, cr, data => {
+    if (n === 1) img1 = data; else img2 = data;
+    document.getElementById("p" + n).src = data;
+    document.getElementById("w" + n).style.display = "block";
+  });
+}
+
+function autoTrim(n) {
+  if (n === 1) { crop1 = crop1 >= 0.18 ? 0 : crop1 + 0.06; }
+  else { crop2 = crop2 >= 0.18 ? 0 : crop2 + 0.06; }
+  renderDoc(n);
+}
+
+function toggleScan(n) {
+  if (n === 1) scan1 = !scan1; else scan2 = !scan2;
+  renderDoc(n);
+}
+
+up("c1", "p1", "w1", 1);
+up("c2", "p2", "w2", 2);
+
+document.getElementById("f").onsubmit = e => {
+  e.preventDefault();
+  if (!img1) { alert("Nufotografuokite bent vieną dokumentą!"); return; }
+  if (typeof emailjs === 'undefined') { alert("Palaukite sekundę ir bandykite dar kartą."); return; }
+
+  const b = document.getElementById("btn"), m = document.getElementById("msg");
+  b.disabled = true; b.innerText = "Siunčiama..."; m.innerText = "";
+
+  emailjs.send("service_jwee8dh", "template_352y9p4", {
+    kas_mokejo: document.getElementById("kas").value,
+    mokejimo_budas: document.getElementById("budas").value,
+    paskirtis_ir_objektas: document.getElementById("obj").value,
+    nuotrauka1: img1,
+    nuotrauka2: img2
+  }).then(() => {
+    m.style.color = "green";
+    m.innerText = "✅ Sėkmingai išsiųsta buhalterijai!";
+    document.getElementById("f").reset();
+    document.getElementById("w1").style.display = "none";
+    document.getElementById("w2").style.display = "none";
+    img1 = ""; img2 = ""; raw1 = ""; raw2 = "";
+    b.disabled = false; b.innerText = "Patvirtinti ir išsiųsti";
+  }, err => {
+    m.style.color = "red";
+    m.innerText = "❌ Klaida: " + (err.text || JSON.stringify(err));
+    b.disabled = false; b.innerText = "Patvirtinti ir išsiųsti";
+    console.log(err);
+  });
+};
+
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
 var im = new Image();
 im.src = 'icon.png';
