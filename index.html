@@ -2,12 +2,22 @@
 <html lang="lt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Sąskaitų Skeneris</title>
-      <link rel="manifest" href="manifest.json">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f4b400">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+(function() {
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net' + '/npm/@emailjs/browser@4/dist/email.min.js';
+    s.onload = function() {
+        emailjs.init("3V1ILV7HsEOM3BanE");
+    };
+    document.head.appendChild(s);
+})();
+</script>
 <style>
 body{font-family:sans-serif;background:#f4f6f8;margin:0;padding:15px}
 .box{max-width:480px;margin:auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
@@ -55,7 +65,6 @@ button:disabled{background:#999}
 </form>
 </div>
 <script>
-emailjs.init("3V1ILV7HsEOM3BanE");
 let img1="",img2="";
 function up(id,pid,n){
 document.getElementById(id).onchange=e=>{
@@ -75,6 +84,7 @@ up("c1","p1",1);up("c2","p2",2);
 document.getElementById("f").onsubmit=e=>{
 e.preventDefault();
 if(!img1){alert("Nufotografuokite bent vieną dokumentą!");return;}
+if(typeof emailjs==='undefined'){alert("Palaukite sekundę ir bandykite dar kartą.");return;}
 const b=document.getElementById("btn"),m=document.getElementById("msg");
 b.disabled=true;b.innerText="Siunčiama...";m.innerText="";
 emailjs.send("service_jwee8dh","template_352y9p4",{
@@ -91,8 +101,31 @@ img1="";img2="";b.disabled=false;b.innerText="Patvirtinti ir išsiųsti";
 },err=>{
 m.style.color="red";m.innerText="❌ Klaida siunčiant.";
 b.disabled=false;b.innerText="Patvirtinti ir išsiųsti";console.log(err);
-});}; 
+});};
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+var im = new Image();
+im.src = 'icon.png';
+im.onload = function() {
+  var c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  c.getContext('2d').drawImage(im, 0, 0, 512, 512);
+  var m = {
+    "id": "/saskaitos/",
+    "name": "Sąskaitų Skeneris",
+    "short_name": "ECII Sąskaitos",
+    "start_url": "/saskaitos/",
+    "scope": "/saskaitos/",
+    "display": "standalone",
+    "background_color": "#f4b400",
+    "theme_color": "#f4b400",
+    "icons": [
+      { "src": c.toDataURL('image/png'), "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    ]
+  };
+  var l = document.querySelector('link[rel="manifest"]');
+  if (l) { l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], {type: 'application/json'})); }
+};
 </script>
 </body>
 </html>
+
