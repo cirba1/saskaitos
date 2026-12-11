@@ -91,7 +91,8 @@ img1="";img2="";b.disabled=false;b.innerText="Patvirtinti ir išsiųsti";
 },err=>{
 m.style.color="red";m.innerText="❌ Klaida siunčiant.";
 b.disabled=false;b.innerText="Patvirtinti ir išsiųsti";console.log(err);
-});};
+});}; 
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
 </script>
 </body>
 </html>
