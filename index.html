@@ -1,163 +1,94 @@
 <!DOCTYPE html>
 <html lang="lt">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sąskaitų Skeneris</title>
-    <script type="text/javascript" src="https://jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; color: #333; }
-        .container { max-width: 500px; margin: 0 auto; background: white; padding: 20px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-        h2 { margin-top: 0; color: #1a73e8; text-align: center; }
-        .form-group { margin-bottom: 16px; }
-        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
-        input[type="text"], select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; box-sizing: border-box; background: #fff; }
-        .camera-btn { display: block; width: 100%; padding: 14px; background: #e8f0fe; color: #1a73e8; border: 2px dashed #1a73e8; border-radius: 12px; text-align: center; font-weight: bold; font-size: 15px; cursor: pointer; box-sizing: border-box; }
-        .camera-btn.secondary { background: #f1f3f4; color: #5f6368; border-color: #9aa0a6; }
-        input[type="file"] { display: none; }
-        .preview-img { width: 100%; max-height: 220px; object-fit: contain; margin-top: 10px; border-radius: 8px; display: none; border: 1px solid #ddd; }
-        .submit-btn { width: 100%; padding: 16px; background: #1a73e8; color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 10px; }
-        .submit-btn:disabled { background: #9aa0a6; }
-        #status { text-align: center; margin-top: 15px; font-weight: bold; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sąskaitų Skeneris</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+body{font-family:sans-serif;background:#f4f6f8;margin:0;padding:15px}
+.box{max-width:480px;margin:auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+h2{text-align:center;color:#1a73e8;margin-top:0}
+label{display:block;font-weight:bold;margin:12px 0 5px;font-size:14px}
+input,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px;box-sizing:border-box}
+.btn-cam{display:block;padding:14px;background:#e8f0fe;color:#1a73e8;border:2px dashed #1a73e8;border-radius:10px;text-align:center;font-weight:bold;cursor:pointer;margin-top:10px}
+.btn-cam.sec{background:#f1f3f4;color:#555;border-color:#999}
+input[type=file]{display:none}
+img{width:100%;max-height:200px;object-fit:contain;margin-top:8px;display:none;border-radius:8px}
+button{width:100%;padding:16px;background:#1a73e8;color:#fff;border:none;border-radius:10px;font-size:18px;font-weight:bold;margin-top:18px;cursor:pointer}
+button:disabled{background:#999}
+#msg{text-align:center;margin-top:12px;font-weight:bold}
+</style>
 </head>
 <body>
-
-<div class="container">
-    <h2>📄 Sąskaitos įkėlimas</h2>
-    
-    <form id="receiptForm">
-        <div class="form-group">
-            <label class="camera-btn" for="cameraInput1">📷 1. Nufotografuoti sąskaitą / čekį (Privaloma)</label>
-            <input type="file" id="cameraInput1" accept="image/*" capture="environment">
-            <img id="preview1" class="preview-img" alt="1 dokumento peržiūra">
-        </div>
-
-        <div class="form-group">
-            <label class="camera-btn secondary" for="cameraInput2">➕ 2. Pridėti antrą dokumentą / čekį (Jei reikia)</label>
-            <input type="file" id="cameraInput2" accept="image/*" capture="environment">
-            <img id="preview2" class="preview-img" alt="2 dokumento peržiūra">
-        </div>
-
-        <div class="form-group">
-            <label for="kas_mokejo">Kas mokėjo?</label>
-            <select id="kas_mokejo" required>
-                <option value="" disabled selected>Pasirinkite darbuotoją...</option>
-                <option value="B. CRB">B. CRB</option>
-                <option value="D. CRB">D. CRB</option>
-                <option value="E. CRB">E. CRB</option>
-                <option value="R. CRB">R. CRB</option>
-                <option value="V. CRB">V. CRB</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label for="mokejimo_budas">Mokėjimo būdas</label>
-            <select id="mokejimo_budas" required>
-                <option value="Įmonės kortele">Įmonės kortele</option>
-                <option value="Asmenine kortele">Asmenine kortele</option>
-                <option value="Grynais">Grynais</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label for="paskirtis_ir_objektas">Kam pirkta ir kur priskirti (Objektas / Paskirtis)?</label>
-            <input type="text" id="paskirtis_ir_objektas" placeholder="Pvz.: Kuras – Ukmergės objektas" required>
-        </div>
-
-        <button type="submit" class="submit-btn" id="submitBtn">Patvirtinti ir išsiųsti</button>
-        <div id="status"></div>
-    </form>
+<div class="box">
+<h2>📄 Sąskaitos įkėlimas</h2>
+<form id="f">
+<label class="btn-cam" for="c1">📷 1. Nufotografuoti sąskaitą / čekį</label>
+<input type="file" id="c1" accept="image/*" capture="environment">
+<img id="p1">
+<label class="btn-cam sec" for="c2">➕ 2. Pridėti antrą dokumentą (jei reikia)</label>
+<input type="file" id="c2" accept="image/*" capture="environment">
+<img id="p2">
+<label>Kas mokėjo?</label>
+<select id="kas" required>
+<option value="" disabled selected>Pasirinkite...</option>
+<option value="B. CRB">B. CRB</option>
+<option value="D. CRB">D. CRB</option>
+<option value="E. CRB">E. CRB</option>
+<option value="R. CRB">R. CRB</option>
+<option value="V. CRB">V. CRB</option>
+</select>
+<label>Mokėjimo būdas</label>
+<select id="budas" required>
+<option value="Įmonės kortele">Įmonės kortele</option>
+<option value="Asmenine kortele">Asmenine kortele</option>
+<option value="Grynais">Grynais</option>
+</select>
+<label>Kam pirkta ir kur priskirti?</label>
+<input type="text" id="obj" placeholder="Pvz.: Kuras – Ukmergės objektas" required>
+<button type="submit" id="btn">Patvirtinti ir išsiųsti</button>
+<div id="msg"></div>
+</form>
 </div>
-
 <script>
-    const PUBLIC_KEY = "3V1ILV7HsEOM3BanE";
-    const SERVICE_ID = "service_jwee8dh";
-    const TEMPLATE_ID = "template_352y9p4";
-
-    emailjs.init(PUBLIC_KEY);
-
-    let base64Image1 = "";
-    let base64Image2 = "";
-
-    function handleImageUpload(inputId, previewId, imageNumber) {
-        document.getElementById(inputId).addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const MAX_WIDTH = 800;
-                    const scaleSize = MAX_WIDTH / img.width;
-                    canvas.width = MAX_WIDTH;
-                    canvas.height = img.height * scaleSize;
-
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-                    const compressedData = canvas.toDataURL('image/jpeg', 0.6);
-                    
-                    if (imageNumber === 1) base64Image1 = compressedData;
-                    if (imageNumber === 2) base64Image2 = compressedData;
-
-                    const preview = document.getElementById(previewId);
-                    preview.src = compressedData;
-                    preview.style.display = 'block';
-                };
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(file);
-        });
-    }
-
-    handleImageUpload('cameraInput1', 'preview1', 1);
-    handleImageUpload('cameraInput2', 'preview2', 2);
-
-    document.getElementById('receiptForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        const btn = document.getElementById('submitBtn');
-        const status = document.getElementById('status');
-
-        if (!base64Image1) {
-            alert("Pirmiausia nufotografuokite bent vieną sąskaitą arba čekį!");
-            return;
-        }
-
-        btn.disabled = true;
-        btn.innerText = "Siunčiama...";
-        status.innerText = "";
-
-        const templateParams = {
-            kas_mokejo: document.getElementById('kas_mokejo').value,
-            mokejimo_budas: document.getElementById('mokejimo_budas').value,
-            paskirtis_ir_objektas: document.getElementById('paskirtis_ir_objektas').value,
-            nuotrauka1: base64Image1,
-            nuotrauka2: base64Image2
-        };
-
-        emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams)
-            .then(function() {
-                status.style.color = "green";
-                status.innerText = "✅ Sėkmingai išsiųsta buhalterijai!";
-                document.getElementById('receiptForm').reset();
-                document.getElementById('preview1').style.display = 'none';
-                document.getElementById('preview2').style.display = 'none';
-                base64Image1 = "";
-                base64Image2 = "";
-                btn.disabled = false;
-                btn.innerText = "Patvirtinti ir išsiųsti";
-            }, function(error) {
-                status.style.color = "red";
-                status.innerText = "❌ Klaida siunčiant. Patikrinkite raktus.";
-                btn.disabled = false;
-                btn.innerText = "Patvirtinti ir išsiųsti";
-                console.log('Klaida:', error);
-            });
-    });
+emailjs.init("3V1ILV7HsEOM3BanE");
+let img1="",img2="";
+function up(id,pid,n){
+document.getElementById(id).onchange=e=>{
+const f=e.target.files[0];if(!f)return;
+const r=new FileReader();
+r.onload=ev=>{
+const i=new Image();
+i.onload=()=>{
+const c=document.createElement("canvas"),w=800;
+c.width=w;c.height=i.height*(w/i.width);
+c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+const d=c.toDataURL("image/jpeg",0.6);
+if(n===1)img1=d;else img2=d;
+const p=document.getElementById(pid);p.src=d;p.style.display="block";
+};i.src=ev.target.result;};r.readAsDataURL(f);};}
+up("c1","p1",1);up("c2","p2",2);
+document.getElementById("f").onsubmit=e=>{
+e.preventDefault();
+if(!img1){alert("Nufotografuokite bent vieną dokumentą!");return;}
+const b=document.getElementById("btn"),m=document.getElementById("msg");
+b.disabled=true;b.innerText="Siunčiama...";m.innerText="";
+emailjs.send("service_jwee8dh","template_352y9p4",{
+kas_mokejo:document.getElementById("kas").value,
+mokejimo_budas:document.getElementById("budas").value,
+paskirtis_ir_objektas:document.getElementById("obj").value,
+nuotrauka1:img1,nuotrauka2:img2
+}).then(()=>{
+m.style.color="green";m.innerText="✅ Sėkmingai išsiųsta!";
+document.getElementById("f").reset();
+document.getElementById("p1").style.display="none";
+document.getElementById("p2").style.display="none";
+img1="";img2="";b.disabled=false;b.innerText="Patvirtinti ir išsiųsti";
+},err=>{
+m.style.color="red";m.innerText="❌ Klaida siunčiant.";
+b.disabled=false;b.innerText="Patvirtinti ir išsiųsti";console.log(err);
+});};
 </script>
-
 </body>
 </html>
